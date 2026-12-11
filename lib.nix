@@ -33,7 +33,10 @@ let
       let
         module = import path;
       in
-      if isLaminaModule module then module else { config = module; }
+      (if isLaminaModule module then module else { config = module; })
+      // {
+        _laminaFile = toString path;
+      }
     ) (recursivelyImport dir);
 
   matchesHost =
@@ -97,7 +100,19 @@ in
         inherit (hostInfo) system tags;
         host = name;
       };
-      modules = builtins.filter (c: c != null) (map (m: m.config or null) filteredModules);
+      modules = map (
+        m:
+        let
+          config = m.config or null;
+        in
+        if config == null then
+          { _file = m._laminaFile; }
+        else
+          {
+            _file = m._laminaFile;
+            imports = [ config ];
+          }
+      ) filteredModules;
     };
 
   mkPackages =
