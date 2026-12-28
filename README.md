@@ -44,7 +44,7 @@ Create your NixOS configurations with `mkHost` and packages with `mkPackages`.
             };
         };
 
-        packages = mkPackages pkgs [ ./modules ] {
+        packages = lamina.lib.mkPackages pkgs [ ./modules ] {
             # ...
         };
     };
@@ -56,15 +56,15 @@ Create your NixOS configurations with `mkHost` and packages with `mkPackages`.
 Each file within a modules directory is an attrset with the following attrs:
 
 1. `enabled ? true` optionally defines if the module will be used. It can also accept a function that takes the following arguments, returning a boolean:
-    - `host` the name of the host
-    - `tags` the tags of the host
-    - `system` the system passed to `nixosSystem`
+   - `host` the name of the host
+   - `tags` the tags of the host
+   - `system` the system passed to `nixosSystem`
 2. `tags ? null` optionally defines which tags this module will be used for
 3. `hosts ? null` optionally defines which hosts this module will be used on
 4. `packages ? null` optionally defines packages to be exposed in the flake's `packages`
 5. `config ? {}` defines the configuration for the module
 
-If both `tags` and `hosts` are provided, the conditions will be **OR**-ed. If **AND** behavior is disabled, it can be implemented via an `enabled` function.
+If both `tags` and `hosts` are provided, the conditions will be **OR**-ed. If **AND** behavior is desired, it can be implemented via an `enabled` function.
 
 ```nix
 {
@@ -92,9 +92,9 @@ Each host is then created with the `mkHost` function with the following argument
 1. `system ? "x86_64-linux"` the system passed to `nixosSystem`
 2. `tags ? null` optionally defines a list of tags that this system will have
 3. `specialArgs ? {}` optionally defines the specialArgs attr of nixosSystem, the following arguments will also be provided:
-    - `host` the name of the host
-    - `tags` the tags of the host
-    - `system` the system passed to `nixosSystem`
+   - `host` the name of the host
+   - `tags` the tags of the host
+   - `system` the system passed to `nixosSystem`
 4. `modules ? []` optionally defines a list of modules or directories the will be imported.
    Directories or files beginning with '_' will be excluded, e.g. `_firefox/*` or `_firefox.nix`
 5. `nixosSystem ? <nixpkgs/eval-config>` optionally defines the nixosSystem function to be called.
@@ -102,7 +102,7 @@ Each host is then created with the `mkHost` function with the following argument
 ```nix
 {
     nixosConfigurations = {
-        laptop = mkHost "laptop" {
+        laptop = lamina.lib.mkHost "laptop" {
             system = "x86_64-linux"; # optional as x86_64-linux is the default
             tags = [ "gaming" "impermanence" "laptop" ];
             specialArgs = { inherit inputs self; };
@@ -120,12 +120,12 @@ Packages can be created with the `mkPackages` function with the following argume
 2. `modules ? []` optionally defines a list of modules or directories the will be imported.
    Directories or files beginning with '_' will be excluded, e.g. `_firefox/*` or `_firefox.nix`
 3. `packagesArgs` the arguments that will be passed to the `packages` function of each module, the following arguments will also be provided:
-    - `pkgs` the nixpkgs package set
-    - `system` shorthand for `pkgs.stdenv.hostPlatform.system`
+   - `pkgs` the nixpkgs package set
+   - `system` shorthand for `pkgs.stdenv.hostPlatform.system`
 
 ```nix
 {
-    packages = mkPackages pkgs [ ./modules ] {
+    packages = lamina.lib.mkPackages pkgs [ ./modules ] {
         inherit inputs self;
     };
 }
