@@ -6,9 +6,9 @@ Lamina is a lightweight library for multi-host NixOS configurations, eliminating
 
 I liked the standardized module format that [flake-parts](https://github.com/hercules-ci/flake-parts) offered, along with being able to freely move files around with libraries like [import-tree](https://github.com/denful/import-tree) or similar. I also liked being able to define [wrapped packages](https://github.com/BirdeeHub/nix-wrapper-modules) to be exposed in `flake.packages` and related config around that package within the same file.
 
-However, I did not like the amount of boilerplate of flake-parts or having to come up with arbitrary names for modules that ultimately only housed a single application for a single host, and then assembling lists of these modules for each host.
+What bothered me was the boilerplate: inventing names for modules, then stitching those names into per-host lists elsewhere. Declaring which host or hosts a module applies to felt much more natural right inside the file itself.
 
-So I decided to reinvent the wheel, and write the module system I wanted to use, heavily inspired by [nosh](https://codeberg.org/poacher/nosh).
+So I decided to reinvent the wheel and build the module system I wanted, heavily inspired by [nosh](https://codeberg.org/poacher/nosh).
 
 ## Installation
 
