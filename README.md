@@ -131,6 +131,38 @@ Packages can be created with the `mkPackages` function with the following argume
 }
 ```
 
+## FAQ
+
+### What about home-manager?
+
+Lamina has no special home-manager support, but you can set up an alias to reduce boilerplate.
+
+```nix
+modules = [
+    (lib.mkAliasOptionModule [ "hm" ] [ "home-manager" "users" YOUR_USERNAME ])
+];
+```
+
+You can then configure both NixOS and Home Manager options inside the same module:
+
+```nix
+{
+    hosts = [ "laptop" ];
+
+    config = { /* specialArgs */ }: {
+        # NixOS options
+        services.openssh.enable = true;
+        # ...
+
+        # Home Manager options (alias to home-manager.users.${YOUR_USERNAME})
+        hm = {
+          programs.git.enable = true;
+          # ...
+        };
+    };
+}
+```
+
 ## Credits
 
 - [nosh](https://codeberg.org/poacher/nosh) for being the primary inspiration for this project
